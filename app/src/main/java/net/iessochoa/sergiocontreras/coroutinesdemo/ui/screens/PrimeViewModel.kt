@@ -1,13 +1,17 @@
 package net.iessochoa.sergiocontreras.coroutinesdemo.ui.screens
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import net.iessochoa.sergiocontreras.coroutinesdemo.domain.DemoConfig
 import net.iessochoa.sergiocontreras.coroutinesdemo.domain.PrimeMath
 import net.iessochoa.sergiocontreras.coroutinesdemo.domain.model.Tile
+import kotlin.time.Duration.Companion.milliseconds
 
 class PrimeViewModel : ViewModel() {
 
@@ -20,7 +24,9 @@ class PrimeViewModel : ViewModel() {
     // --- Eventos de la UI ----------------------------------------------------
 
     fun onStartClick() {
-        runSequential()
+        viewModelScope.launch {
+            runSequential()
+        }
     }
 
     // --- Orquestación ----------------------------------------------------------
@@ -30,7 +36,7 @@ class PrimeViewModel : ViewModel() {
      * OJO: se llama desde el hilo principal y lo bloquea hasta terminar.
      * Aquí es donde entrarán viewModelScope.launch, Dispatchers, Channel...
      */
-    private fun runSequential() {
+    private suspend fun runSequential() {
         reset()
         _uiState.update { it.copy(isRunning = true) }
         findPrimes()      // <- no devuelve el control hasta acabar
@@ -44,19 +50,19 @@ class PrimeViewModel : ViewModel() {
     }
 
     // --- Proceso 1: buscar primos (productor) --------------------------------
-    private fun findPrimes() {
+    private suspend fun findPrimes() {
         for (n in _uiState.value.range) {
             if (PrimeMath.isPrime(n)) {
                 queue.addLast(Tile.Prime(n))
                 _uiState.update { it.copy(primes = it.primes + n) }   // "apila" la tile en la columna 1
-                Thread.sleep(DemoConfig.WORK_DELAY_MS)                // simula coste de cálculo
+                delay(DemoConfig.WORK_DELAY_MS.milliseconds)                // simula coste de cálculo
             }
         }
         queue.addLast(Tile.End)
     }
 
     // --- Proceso 2: raíz cuadrada (consumidor) -------------------------------
-    private fun computeSqrts() {
+    private suspend fun computeSqrts() {
         var backoff = DemoConfig.BACKOFF_INITIAL_MS
         while (true) {
             val tile = queue.removeFirstOrNull()
@@ -64,7 +70,7 @@ class PrimeViewModel : ViewModel() {
                 // Cola vacía: esperar y reintentar con backoff exponencial.
                 // En esta versión secuencial NUNCA se ejecuta (el productor ya acabó
                 // y dejó la tile End), pero con hilos será imprescindible.
-                Thread.sleep(backoff)
+                delay(backoff.milliseconds)
                 backoff = (backoff * 2).coerceAtMost(DemoConfig.BACKOFF_MAX_MS)
                 continue
             }
@@ -72,7 +78,7 @@ class PrimeViewModel : ViewModel() {
             when (tile) {
                 Tile.End -> return                    // tile especial: terminar
                 is Tile.Prime -> {
-                    Thread.sleep(DemoConfig.WORK_DELAY_MS)
+                   delay(DemoConfig.WORK_DELAY_MS.milliseconds)
                     val result = PrimeMath.sqrtOf(tile.value)
                     _uiState.update {
                         it.copy(
