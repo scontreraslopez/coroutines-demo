@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.coroutinesdemo.ui.prime
+package net.iessochoa.sergiocontreras.coroutinesdemo.ui.screens
 
 import net.iessochoa.sergiocontreras.coroutinesdemo.domain.DemoConfig
 import net.iessochoa.sergiocontreras.coroutinesdemo.domain.model.SqrtResult

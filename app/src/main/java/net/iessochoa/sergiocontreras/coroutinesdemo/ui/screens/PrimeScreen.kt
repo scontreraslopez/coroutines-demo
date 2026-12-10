@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.coroutinesdemo.ui.prime
+package net.iessochoa.sergiocontreras.coroutinesdemo.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

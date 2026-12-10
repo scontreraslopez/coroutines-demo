@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.coroutinesdemo.ui.prime
+package net.iessochoa.sergiocontreras.coroutinesdemo.ui.screens
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
