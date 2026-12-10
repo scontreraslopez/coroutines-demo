@@ -2,6 +2,7 @@ package net.iessochoa.sergiocontreras.coroutinesdemo.ui.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +26,8 @@ class PrimeViewModel : ViewModel() {
 
     fun onStartClick() {
         viewModelScope.launch {
-            runSequential()
+            //runSequential()
+            runConcurrent()
         }
     }
 
@@ -42,6 +44,17 @@ class PrimeViewModel : ViewModel() {
         findPrimes()      // <- no devuelve el control hasta acabar
         computeSqrts()    // <- ni empieza hasta que lo anterior termina
         _uiState.update { it.copy(isRunning = false) }
+    }
+
+    private suspend fun runConcurrent() {
+        reset()
+        _uiState.update { it.copy(isRunning = true) }
+        coroutineScope {                  // no termina hasta que acaban sus dos hijas
+            launch { findPrimes() }
+            launch { computeSqrts() }
+        }
+        _uiState.update { it.copy(isRunning = false) }     // aquí ya han acabado las dos
+
     }
 
     private fun reset() {
