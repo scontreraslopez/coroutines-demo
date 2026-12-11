@@ -49,7 +49,7 @@ class PrimeViewModel : ViewModel() {
             if (PrimeMath.isPrime(n)) {
                 queue.addLast(Tile.Prime(n))
                 _uiState.update { it.copy(primes = it.primes + n) }   // "apila" la tile en la columna 1
-                Thread.sleep(DemoConfig.WORK_DELAY_MS)                // simula coste de cálculo
+                Thread.sleep(DemoConfig.PRODUCER_DELAY.roll())        // simula coste de cálculo (una tirada nueva cada vez)
             }
         }
         queue.addLast(Tile.End)
@@ -72,7 +72,7 @@ class PrimeViewModel : ViewModel() {
             when (tile) {
                 Tile.End -> return                    // tile especial: terminar
                 is Tile.Prime -> {
-                    Thread.sleep(DemoConfig.WORK_DELAY_MS)
+                    Thread.sleep(DemoConfig.CONSUMER_DELAY.roll())    // una tirada nueva por tile
                     val result = PrimeMath.sqrtOf(tile.value)
                     _uiState.update {
                         it.copy(
